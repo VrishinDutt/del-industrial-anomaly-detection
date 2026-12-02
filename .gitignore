@@ -1,0 +1,26 @@
+# Large/reproducible artifacts and private academic records
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+data/
+cache/
+models/
+*.joblib
+*.wav
+*.zip
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+private/
+Deliverables/
+
+# Local deployment metadata and credentials
+.vercel/
+.env
+.env.*
+.DS_Store
+__pycache__/
