@@ -1,21 +1,346 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Valve acoustics research explorer</title>
-<style>:root{color-scheme:light}*{box-sizing:border-box}body{background:#f7f4ed;color:#293b40;margin:0;font:18px/1.6 Georgia,Garamond,serif}main{max-width:1060px;margin:auto;padding:38px 24px 70px}h1{font-weight:normal;font-size:clamp(34px,5vw,58px);line-height:1.1;max-width:850px}h2{font-weight:normal;color:#705640;font-size:29px;margin-top:45px}h3{font-size:22px;font-weight:normal}p{max-width:850px}.eyebrow,nav,label,table,figcaption,.small{font-family:Arial,sans-serif}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:15px}a{color:#355f51}label{font-size:16px;margin-right:20px}select,button{font:16px Arial;padding:10px;background:#e5ebe4;border:1px solid #75897c;color:#293b40;margin:6px 0}table{border-collapse:collapse;font-size:15px;width:100%;margin:20px 0}th,td{padding:12px;text-align:left;border-bottom:1px solid #c1ccc3}th{background:#dce5df}.scroll{overflow:auto}img{max-width:100%;height:auto}figcaption,.small{font-size:14px;color:#526164}.status{border-left:4px solid #987052;padding-left:18px}.flow{font-family:Arial;display:flex;gap:12px;flex-wrap:wrap}.flow span{border-bottom:2px solid #a3b6aa;padding:12px}svg{width:100%;height:auto}.screenreader{position:absolute;left:-9999px}footer{border-top:1px solid #c1ccc3;margin-top:50px;padding-top:15px;font:14px Arial}@media(max-width:550px){main{padding:24px 16px}th,td{padding:8px}table{font-size:13px}}</style>
-<main><div class="eyebrow">INDUSTRIAL ACOUSTIC ANOMALY DETECTION</div><h1>When does an unusual recording mean an unusual valve?</h1>
-<p>We compare whole-clip reconstruction error with the mean of its seven largest block errors. The question is whether a ranking gain survives calibration and changing measurement conditions.</p>
-<nav aria-label="Research sections"><a href="#measurement">Measurement</a><a href="#method">Method</a><a href="#results">Results</a><a href="#gain">Gain</a><a href="#limits">Limits</a></nav>
-<p class="status"><strong>Precomputed research evidence.</strong> Controls explore saved results. This page runs no neural inference, accepts no diagnostic upload and provides no mechanical-fault diagnosis.</p>
-<section id="measurement"><h2>The recording is a mixture</h2><p>Valve movement and fluid behavior can produce sound and vibration. Operating state, propagation, sensor placement and nearby machinery alter what reaches the microphone. A model can react to the recording path as well as the machine condition.</p><div class="flow" aria-label="Schematic measurement chain"><span>Valve and fluid</span><span>Propagation and sensor</span><span>Recorded waveform</span><span>Model score</span></div><p class="small">Schematic chain. No specific failure mechanism follows from a score or spectrogram. <a href="https://www.emerson.com/en/final-control/catalog/products-and-software/valves/control-valves/cavitation">Established cavitation context</a> concerns liquid flows, not an annotation of these recordings.</p></section>
-<section id="method"><h2>One model, two reductions</h2><p>16 kHz mono recordings become 64-band log-Mel features. Five frames form a 320-feature block; 62 blocks represent each ten-second clip. A dense 320–96–16–96–320 autoencoder learns only normal fit clips. Rank16 PCA supplies a linear comparison. Standardization uses the fit partition only.</p><p>Whole-clip mean averages 62 block errors. Top-seven averages the seven largest. A separate threshold for each method is the fifth-highest score of 50 normal calibration clips, with strict exceedance. Each valve has 150 fit and 50 calibration clips. Three seeds repeat the AE fit; PCA runs once.</p></section>
-<section id="results"><h2>Evaluation ranking improves, operating consistency fails</h2><p>940 unique test clips from valves 01/03/05. Normal/anomaly supports are100/120,100/120 and100/400 respectively. Values average AE seeds within each valve. PCA uses one deterministic fit. The displayed chart uses each valve’s own score scale and population.</p>
-<label for="model">Model <select id="model"><option value="AE">Autoencoder</option><option value="PCA">PCA16</option></select></label>
-<label for="metric">Measure <select id="metric"><option value="ap">Average precision</option><option value="anomaly_recall">Frozen anomaly recall</option><option value="fpr">Frozen false alarm rate</option><option value="macro_f1">Macro-F1</option></select></label>
-<div id="chart" aria-label="Selected per-valve metric chart"></div><div class="scroll"><table><caption class="screenreader">Per-valve model comparison</caption><thead><tr><th>Valve</th><th>Mean</th><th>Top-seven</th><th>Top-seven minus mean</th></tr></thead><tbody id="comparison"></tbody></table></div>
-<p id="interpretation" aria-live="polite"></p><p>AE equal-valve AP is 0.7000 to 0.8042. Frozen recall is 19.50% to 38.45% and FPR 13.00% to 12.22%. Valves03 and05 increase false alarms, so the preset every-valve condition fails. PCA also improves ranking. AP is neither accuracy nor operating recall.</p></section>
-<section id="gain"><h2>RMS controls one disturbance</h2><figure><img src="figures/gain_sensitivity.png" alt="Raw false alarms vary with digital gain while RMS-matched false alarms remain12 percent"><figcaption>Four development valves 00/02/04/06,879 unique test clips, three AE seeds. Same clips at−6/0/+6dB, with original-gain thresholds frozen. These differ from the 940-clip evaluation population.</figcaption></figure><p>Per-clip RMS matching to 0.05 before log-Mel extraction cancels positive scalar gain mathematically. Saved alert decisions stay unchanged. The test adds no clipping, quantization, background noise, sensor movement or operating-state change. Gain robustness is a narrow result.</p></section>
-<section id="limits"><h2>The unresolved result matters</h2><p>The latest progress report describes a MIMII DUE reversal under changed operating conditions. Its original scores, configuration, implementation, data manifest and checkpoints were not recovered. That reported negative result remains unverified and is not plotted from rounded report values.</p><p>Sample hashes establish exact identity, not independent source sessions. Evaluation models trained on each valve’s own normal reference, so this is not zero-shot transfer. Frozen recall remains limited. No live plant test, steam-trap validation, mechanical diagnosis or maintenance saving is established.</p><h3>Evidence provenance</h3><p>Summary data derive from the frozen DCASE2020 evaluation score/label join and gain-audit saved predictions. Method and label sources: <a href="https://zenodo.org/records/3678171">development release</a>, <a href="https://zenodo.org/records/3841772">evaluation audio release</a>, <a href="https://zenodo.org/records/3951620">official labels</a>. Public benchmark recordings and derived examples carry CC BY-NC-SA4.0 terms. No raw source dataset is included in this static summary.</p></section>
-<footer>Research summary ·2 December2026 ·Benchmark evidence only ·Offline capable ·No external resources load automatically</footer></main>
-<script id="evidence-data" type="application/json">[{"valve": "01", "model": "AE", "rule": "mean", "ap": 0.647379350827201, "anomaly_recall": 0.294444444444444, "fpr": 0.186666666666667, "macro_f1": 0.5083804287378, "normal": 100.0, "anomaly": 120.0}, {"valve": "01", "model": "AE", "rule": "top7", "ap": 0.896199405677156, "anomaly_recall": 0.711111111111111, "fpr": 0.14, "macro_f1": 0.778477400718733, "normal": 100.0, "anomaly": 120.0}, {"valve": "01", "model": "PCA", "rule": "mean", "ap": 0.608511726187275, "anomaly_recall": 0.166666666666667, "fpr": 0.08, "macro_f1": 0.45020362828582, "normal": 100.0, "anomaly": 120.0}, {"valve": "01", "model": "PCA", "rule": "top7", "ap": 0.791314320580576, "anomaly_recall": 0.458333333333333, "fpr": 0.12, "macro_f1": 0.641943734015345, "normal": 100.0, "anomaly": 120.0}, {"valve": "03", "model": "AE", "rule": "mean", "ap": 0.643845996722927, "anomaly_recall": 0.197222222222222, "fpr": 0.08, "macro_f1": 0.475001056087963, "normal": 100.0, "anomaly": 120.0}, {"valve": "03", "model": "AE", "rule": "top7", "ap": 0.656583045839877, "anomaly_recall": 0.225, "fpr": 0.0933333333333333, "macro_f1": 0.492341009265812, "normal": 100.0, "anomaly": 120.0}, {"valve": "03", "model": "PCA", "rule": "mean", "ap": 0.625883353333001, "anomaly_recall": 0.183333333333333, "fpr": 0.09, "macro_f1": 0.460574256971975, "normal": 100.0, "anomaly": 120.0}, {"valve": "03", "model": "PCA", "rule": "top7", "ap": 0.633137875528436, "anomaly_recall": 0.233333333333333, "fpr": 0.1, "macro_f1": 0.496364126043631, "normal": 100.0, "anomaly": 120.0}, {"valve": "05", "model": "AE", "rule": "mean", "ap": 0.808908787866922, "anomaly_recall": 0.0933333333333333, "fpr": 0.123333333333333, "macro_f1": 0.24199030669354, "normal": 100.0, "anomaly": 400.0}, {"valve": "05", "model": "AE", "rule": "top7", "ap": 0.859699572949602, "anomaly_recall": 0.2175, "fpr": 0.133333333333333, "macro_f1": 0.346851680294775, "normal": 100.0, "anomaly": 400.0}, {"valve": "05", "model": "PCA", "rule": "mean", "ap": 0.801442851883024, "anomaly_recall": 0.085, "fpr": 0.11, "macro_f1": 0.236764854742383, "normal": 100.0, "anomaly": 400.0}, {"valve": "05", "model": "PCA", "rule": "top7", "ap": 0.832193189065954, "anomaly_recall": 0.135, "fpr": 0.11, "macro_f1": 0.28248417244498, "normal": 100.0, "anomaly": 400.0}]</script><script>
-const rows=JSON.parse(document.getElementById('evidence-data').textContent);
-function update(){const model=document.getElementById('model').value,metric=document.getElementById('metric').value;let table='',bars='';const pct=['fpr','anomaly_recall'].includes(metric),format=x=>pct?(100*x).toFixed(2)+'%':x.toFixed(4);for(const [i,v]of ['01','03','05'].entries()){const a=rows.find(x=>x.model===model&&x.valve===v&&x.rule==='mean'),b=rows.find(x=>x.model===model&&x.valve===v&&x.rule==='top7');const d=b[metric]-a[metric];table+=`<tr><td>${v}</td><td>${format(a[metric])}</td><td>${format(b[metric])}</td><td>${d>=0?'+':''}${pct?(100*d).toFixed(2)+' pp':d.toFixed(4)}</td></tr>`;for(const [j,x]of [a,b].entries()){const width=x[metric]*530,y=35+i*95+j*27;bars+=`<text x="8" y="${y+17}" font-size="16">${v} ${j?'top7':'mean'}</text><rect x="125" y="${y}" width="${width}" height="22" fill="${j?'#987052':'#718487'}"/><text x="${135+width}" y="${y+17}" font-size="16">${format(x[metric])}</text>`;}}document.getElementById('comparison').innerHTML=table;document.getElementById('chart').innerHTML=`<svg viewBox="0 0 800 340" role="img" aria-label="Per-valve mean and top-seven comparison on zero to one scale" style="font-family:Arial"><line x1="125" y1="18" x2="125" y2="325" stroke="#65777a"/>${bars}</svg>`;document.getElementById('interpretation').textContent=metric==='ap'?'Higher AP means a better precision–recall ranking on this population. It does not set an operating threshold.':metric==='fpr'?'Lower false alarm rate is preferable. These rates use fixed normal-calibration thresholds.':'Compare this operating measure with false alarms. Seeds reuse the same clips.';}
-document.getElementById('model').addEventListener('change',update);document.getElementById('metric').addEventListener('change',update);update();
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').setAttribute("content", saved);
+      }
+    } catch {}
+  </script>
+  <title>DEL Valve Acoustics — Telemetry &amp; Anomaly Detection Workbench</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">DEL · DCASE2020</span>
+        <span class="brand-title">Industrial Valve Acoustic Anomaly Detection</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="meta-pill">940 Eval Clips · Valves 01 / 03 / 05</span>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-pressed="false">
+          <span id="theme-label">Dark mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">PRECOMPUTED RESEARCH EVIDENCE · BENCHMARK WORKBENCH</div>
+      <h1>When does an unusual recording mean an unusual valve?</h1>
+      <p class="hero-lead">
+        A paired evaluation of whole-clip mean vs. top-seven block-residual pooling across dense autoencoders and a matched rank-16 PCA baseline—testing whether ranking gains survive frozen calibration and recording-level disturbances.
+      </p>
+      <div class="notice-bar" role="note">
+        <div>
+          <strong>Precomputed Benchmark Evidence.</strong> All charts and tables explore frozen DCASE2020 MIMII Valve scores, official labels, and development gain-audit predictions. This interface runs no live neural inference, accepts no audio upload, and provides no mechanical fault diagnosis.
+        </div>
+      </div>
+
+      <div class="kpi-grid" aria-label="Key benchmark findings">
+        <div class="kpi-card">
+          <span class="kpi-label">Evaluation Cohort</span>
+          <span class="kpi-value">940 clips</span>
+          <span class="kpi-sub">300 normal · 640 anomalous (Valves 01, 03, 05)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">AE Equal-Valve AP</span>
+          <span class="kpi-value">0.7000 → 0.8042</span>
+          <span class="kpi-sub">Top-7 pooling adds +0.1041 AP (+0.0736 PCA-16)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Every-Valve Op Criterion</span>
+          <span class="kpi-value"><span class="badge badge-fail">FAIL</span></span>
+          <span class="kpi-sub">Valves 03 &amp; 05 raise FPR under frozen Top-7 cutoff</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">RMS-0.05 Gain Control</span>
+          <span class="kpi-value">12.00% FPR</span>
+          <span class="kpi-sub">Flat across −6 / 0 / +6 dB (raw: 36.08% → 44.33%)</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="tabs-nav" role="tablist" aria-label="Research workbench sections">
+      <button type="button" role="tab" id="tab-overview" aria-selected="true" tabindex="0">Overview &amp; Pipeline</button>
+      <button type="button" role="tab" id="tab-eval" aria-selected="false" tabindex="-1">Evaluation Explorer</button>
+      <button type="button" role="tab" id="tab-contrasts" aria-selected="false" tabindex="-1">2×2 &amp; Contrasts</button>
+      <button type="button" role="tab" id="tab-gain" aria-selected="false" tabindex="-1">Gain &amp; Calibration</button>
+      <button type="button" role="tab" id="tab-limits" aria-selected="false" tabindex="-1">Limits &amp; Provenance</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & PIPELINE -->
+    <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+      <div class="tabpanel-inner">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Interactive Measurement &amp; Feature Pipeline</h2>
+              <p class="card-desc">
+                Select any stage in the acoustic chain to inspect its signal parameters, standardization scope, and confounding risks.
+              </p>
+            </div>
+          </div>
+          <div id="pipeline-track" class="pipeline-track" aria-label="Six-stage acoustic pipeline"></div>
+          <div id="pipeline-detail" class="pipe-detail" aria-live="polite"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Model &amp; Baseline Architecture</h3>
+            <ul class="stat-list">
+              <li><strong>Input Representation:</strong> 16 kHz mono 10 s clips → 64-band log-Mel spectrograms → 62 blocks of 5 consecutive frames (320 features/block).</li>
+              <li><strong>Dense Autoencoder:</strong> Symmetric <code>320–96–16–96–320</code> MLP trained with Adam (30-iteration cap) across 3 seeds (11, 29, 47) on fit-partition normal clips only.</li>
+              <li><strong>Linear Control (PCA-16):</strong> Deterministic full-SVD Rank-16 PCA sharing the exact 16-D bottleneck, fit-only standardization, and 50-clip calibration rule.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Core Takeaway</h3>
+            <ul class="stat-list">
+              <li><strong>Ranking vs. Operating Point:</strong> Top-7 pooling sharpens precision–recall ranking on every held-out valve, yet fails the prespecified operating criterion because Valves 03 and 05 increase false alarms.</li>
+              <li><strong>Valve 01 Influence:</strong> Leaving Valve 01 out drops AE Top-7 AP gain from <code>+0.1041</code> to <code>+0.0318</code> and recall gain from <code>+18.95 pp</code> to <code>+7.60 pp</code>.</li>
+              <li><strong>Cavitation Context:</strong> <a href="https://www.emerson.com/en/final-control/catalog/products-and-software/valves/control-valves/cavitation" target="_blank" rel="noopener noreferrer">Established control-valve cavitation literature</a> describes liquid-flow acoustics, not an annotation of these benchmark clips.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EVALUATION EXPLORER -->
+    <section role="tabpanel" id="panel-eval" aria-labelledby="tab-eval" hidden="until-found">
+      <div class="tabpanel-inner">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Held-Out Valve Evaluation Explorer (IDs 01, 03, 05)</h2>
+              <p class="card-desc">
+                Inspect all 24 frozen evaluation runs (AE seeds 11, 29, 47 and deterministic PCA-16) across 940 unique test clips.
+              </p>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <div class="control-group">
+              <label for="eval-model">Model / Seed</label>
+              <select id="eval-model">
+                <option value="AE_MEAN">Autoencoder (3-seed mean)</option>
+                <option value="AE_11">Autoencoder (Seed 11)</option>
+                <option value="AE_29">Autoencoder (Seed 29)</option>
+                <option value="AE_47">Autoencoder (Seed 47)</option>
+                <option value="PCA">PCA-16 (Deterministic)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="eval-metric">Measure</label>
+              <select id="eval-metric">
+                <option value="ap">Average Precision (AP)</option>
+                <option value="auc">ROC AUC</option>
+                <option value="recall">Frozen Anomaly Recall</option>
+                <option value="fpr">Frozen False Alarm Rate (FPR)</option>
+                <option value="recall_at_5pct">Recall @ ≤5% FPR (Oracle)</option>
+                <option value="macro_f1">Macro-F1</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="eval-valve">Valve Filter</label>
+              <select id="eval-valve">
+                <option value="ALL">All Held-Out Valves (01, 03, 05)</option>
+                <option value="01">Valve 01 (100N / 120A)</option>
+                <option value="03">Valve 03 (100N / 120A)</option>
+                <option value="05">Valve 05 (100N / 400A)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--series-mean);"></span>Whole-Clip Mean Pooling</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--series-top7);"></span>Top-7 Block Pooling</span>
+          </div>
+
+          <div id="eval-chart" class="chart-box"></div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="eval-table-caption">
+            <table class="stackable">
+              <caption id="eval-table-caption" class="sr-only">Per-valve mean vs. top-7 evaluation metrics</caption>
+              <thead>
+                <tr>
+                  <th>Valve</th>
+                  <th>Support (N / A)</th>
+                  <th>Mean</th>
+                  <th>Top-7</th>
+                  <th>Top-7 − Mean</th>
+                  <th>Top-7 TP / FP</th>
+                  <th>Op Criterion</th>
+                </tr>
+              </thead>
+              <tbody id="eval-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="eval-interpretation" class="interpretation-box" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2x2 & PAIRED CONTRASTS -->
+    <section role="tabpanel" id="panel-contrasts" aria-labelledby="tab-contrasts" hidden="until-found">
+      <div class="tabpanel-inner">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Matched 2×2 Evaluation Matrix (Equal-Valve Weighting)</h2>
+              <p class="card-desc">
+                Compares nonlinear AE (3-seed mean within valve) against linear PCA-16 under identical 16-D bottleneck, fit-only standardization, and 50-clip calibration.
+              </p>
+            </div>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="matrix-caption">
+            <table class="stackable">
+              <caption id="matrix-caption" class="sr-only">2x2 matched AE vs PCA-16 evaluation matrix</caption>
+              <thead>
+                <tr>
+                  <th>Model · Pooling</th>
+                  <th>AP</th>
+                  <th>AUROC</th>
+                  <th>Macro-F1</th>
+                  <th>Recall</th>
+                  <th>Precision</th>
+                  <th>FPR</th>
+                  <th>Expected TP / FP</th>
+                </tr>
+              </thead>
+              <tbody id="matrix-2x2-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Prespecified Paired Contrasts &amp; Sensitivity</h2>
+              <p class="card-desc">
+                2,000-draw class-stratified clip bootstrap (2.5–97.5% conditional intervals) vs. Leave-ID01-Out sensitivity across Valves 03 and 05 only.
+              </p>
+            </div>
+            <div class="segmented" role="group" aria-label="Sensitivity scope">
+              <button type="button" data-contrast-mode="all" aria-pressed="true">All 3 Valves (Bootstrap CI)</button>
+              <button type="button" data-contrast-mode="no01" aria-pressed="false">Leave-ID01-Out (03 &amp; 05)</button>
+            </div>
+          </div>
+
+          <div id="contrast-chart" class="chart-box"></div>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="contrast-caption">
+            <table class="stackable">
+              <caption id="contrast-caption" class="sr-only">Paired contrasts between AE and PCA-16 pooling</caption>
+              <thead>
+                <tr>
+                  <th>Contrast</th>
+                  <th>Δ AP</th>
+                  <th>95% Bootstrap / Scope</th>
+                  <th>Δ Recall</th>
+                  <th>Δ FPR</th>
+                </tr>
+              </thead>
+              <tbody id="contrast-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GAIN & CALIBRATION -->
+    <section role="tabpanel" id="panel-gain" aria-labelledby="tab-gain" hidden="until-found">
+      <div class="tabpanel-inner">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Digital Gain Sensitivity &amp; RMS-0.05 Normalization</h2>
+              <p class="card-desc">
+                Four development valves (00, 02, 04, 06; 879 unique test clips; 3 AE seeds) evaluated at −6, 0, and +6 dB simulated digital gain with 0 dB thresholds frozen.
+              </p>
+            </div>
+            <div class="chart-legend" style="margin-bottom: 0;">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="toggle-raw-gain" checked> Raw Amplitude FPR
+              </label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                <input type="checkbox" id="toggle-rms-gain" checked> RMS-0.05 Matched FPR
+              </label>
+            </div>
+          </div>
+
+          <div id="gain-svg-chart" class="chart-box"></div>
+
+          <div class="interpretation-box">
+            Per-clip RMS matching to <code>0.05</code> before log-Mel extraction cancels positive scalar gain mathematically, holding FPR flat at <strong>12.00%</strong>. Raw amplitude FPR swings from <strong>36.08%</strong> (−6 dB) to <strong>11.50%</strong> (0 dB) to <strong>44.33%</strong> (+6 dB). This test adds no clipping, quantization noise, background noise, or operating-state shift.
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Calibration Order-Statistic Sensitivity</h3>
+            <ul class="stat-list">
+              <li><strong>Rule:</strong> 5th-highest score of 50 normal calibration clips (order 46 ascending, strict exceedance).</li>
+              <li><strong>Theoretical Tail:</strong> Under i.i.d. continuous scores, <code>Beta(5, 46)</code> gives expected tail rate <strong>9.80%</strong> (central 95% interval: <strong>3.33%–19.23%</strong>; observed calibration exceedance: 4/50 = 8%).</li>
+              <li><strong>Bootstrap Width:</strong> Across 64 development groups (5,000 resamples), 90% threshold-width/cutoff spans <code>0.142–0.555</code> (AE median <code>0.310</code>) and <code>0.199–0.628</code> (PCA median <code>0.298</code>).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Finite-Precision Requantization Boundary</h3>
+            <ul class="stat-list">
+              <li><strong>Diagnostic:</strong> 200 development normal calibration clips under ±6 dB explicit <code>int16</code> round/saturate produced zero clipped samples.</li>
+              <li><strong>Zero-Margin Sensitivity:</strong> Changed 33 RMS-calibrated decisions vs. original (out of 3,200 comparisons); float scaling alone changed 11, with 34 quantized-vs-float flips.</li>
+              <li><strong>Mechanism:</strong> All 39 affected rows sat at zero original margin against the strict cutoff, showing strict equality amplifies tiny numerical shifts.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: LIMITS & PROVENANCE -->
+    <section role="tabpanel" id="panel-limits" aria-labelledby="tab-limits" hidden="until-found">
+      <div class="tabpanel-inner">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Methodological &amp; Empirical Limits</h2>
+            <ul class="stat-list">
+              <li><strong>Unrecovered MIMII DUE Reversal:</strong> A prior progress report described a negative reversal under changed operating conditions, but its original scores, config, manifest, and checkpoints were not recovered. It remains unverified and is not plotted.</li>
+              <li><strong>Not Zero-Shot Transfer:</strong> Each evaluation valve (01, 03, 05) was standardized and calibrated on its own 200 normal training clips (150 fit, 50 calibration).</li>
+              <li><strong>Sample Identity vs. Session Independence:</strong> SHA-256 hashes verify zero shared WAV/PCM duplicates between dev and eval splits, but do not establish independent recording sessions.</li>
+              <li><strong>No Plant Validation:</strong> No live plant deployment, steam-trap validation, physical fault diagnosis, or maintenance cost saving is established.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2>Authors &amp; Evidence Provenance</h2>
+            <ul class="stat-list">
+              <li><strong>Authors:</strong> Tejas N A, Yeshwanth J, Vrishin Dutt C G</li>
+              <li><strong>Benchmark Sources (DCASE 2020):</strong>
+                <a href="https://zenodo.org/records/3678171" target="_blank" rel="noopener noreferrer">Development release (3678171)</a> ·
+                <a href="https://zenodo.org/records/3841772" target="_blank" rel="noopener noreferrer">Evaluation audio (3841772)</a> ·
+                <a href="https://zenodo.org/records/3951620" target="_blank" rel="noopener noreferrer">Official labels (3951620)</a>
+              </li>
+              <li><strong>License:</strong> Public benchmark recordings and derived examples carry <strong>CC BY-NC-SA 4.0</strong> terms. No raw source audio is bundled in this static workbench.</li>
+              <li><strong>Static Reference Figure:</strong> <a href="figures/gain_sensitivity.png" target="_blank" rel="noopener noreferrer">figures/gain_sensitivity.png</a> (retained archival PNG).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span>DEL Industrial Acoustic Anomaly Detection · Precomputed Benchmark Evidence · 26 December 2026</span>
+      <span>Offline capable · Zero external runtime requests</span>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
